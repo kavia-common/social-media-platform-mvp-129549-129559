@@ -3,7 +3,7 @@ import os
 
 from src.api.main import app
 
-# Get the OpenAPI schema
+# Ensure the app has loaded custom tags and routes before schema generation
 openapi_schema = app.openapi()
 
 # Write to file
