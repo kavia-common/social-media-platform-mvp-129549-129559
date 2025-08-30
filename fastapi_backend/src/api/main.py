@@ -29,6 +29,24 @@ app.add_middleware(
 # Include routers
 app.include_router(router, prefix="/api")
 
+# Backward-compatibility redirects for legacy paths that might be used by frontend
+from fastapi.responses import RedirectResponse
+
+@app.post("/login", include_in_schema=False)
+def compat_login_root_redirect():
+    """
+    Redirect legacy POST /login calls to the correct /api/auth/login path.
+    This avoids 404s if the frontend is using an older/non-prefixed path.
+    """
+    return RedirectResponse(url="/api/auth/login", status_code=307)
+
+@app.post("/api/login", include_in_schema=False)
+def compat_login_api_redirect():
+    """
+    Redirect legacy POST /api/login calls to the correct /api/auth/login path.
+    """
+    return RedirectResponse(url="/api/auth/login", status_code=307)
+
 
 @app.get("/", summary="Health Check", tags=["Authentication"])
 def health_check():
